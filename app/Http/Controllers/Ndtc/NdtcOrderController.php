@@ -485,6 +485,13 @@ class NdtcOrderController extends Controller
             abort(404);
         }
 
+        // never reached NDTC (stale/failed row): nothing remote to protect, delete locally
+        if (! $document->ndtc_document_id) {
+            $document->delete();
+
+            return $this->toDocuments($order)->with('success', 'Document deleted successfully.');
+        }
+
         // system generated documents (e.g. the Clearinghouse title application) must stay
         if ($document->is_system_generated) {
             return $this->toDocuments($order)->with('error', 'System generated documents cannot be deleted.');
