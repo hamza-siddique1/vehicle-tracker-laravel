@@ -92,7 +92,9 @@
                     <a href="{{ route('ndtc.orders.create', $vehicle->id) }}" class="btn btn-success ml-2">Create NDTC Order</a>
                 @endif
             @endif
-            <button type="submit" form="vehicle-form" class="btn btn-primary ml-2">Save changes</button>
+            @if (!in_array(auth()->user()->role, ['viewer']))
+                <button type="submit" form="vehicle-form" class="btn btn-primary ml-2">Save changes</button>
+            @endif
         </div>
     </div>
 
