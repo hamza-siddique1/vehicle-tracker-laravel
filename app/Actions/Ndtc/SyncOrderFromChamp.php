@@ -26,7 +26,18 @@ class SyncOrderFromChamp
             $order->applyStatusIfAdvanced($this->mapOrderStatusToAppStatus($ndtcStatus));
         }
 
+        $vehicle = $response['evidenceDetail']['vehicleDetails'] ?? [];
+        $description = trim(implode(' ', array_filter([
+            $vehicle['year'] ?? null, $vehicle['make'] ?? null, $vehicle['model'] ?? null,
+        ])));
+
         $order->update([
+            // CHAMP is the source of truth: mirror the fields the page reads from local columns
+            'transfer_date'       => isset($response['transferDate'])
+                ? substr($response['transferDate'], 0, 10)
+                : $order->transfer_date,
+            'transaction_type'    => $response['transactionType'] ?? $order->transaction_type,
+            'vehicle_description' => $description ?: $order->vehicle_description,
             'ndtc_status'     => $ndtcStatus,
             'champ_snapshot'  => $response,
             'last_synced_at'  => now(),
@@ -67,13 +78,8 @@ class SyncOrderFromChamp
             ->whereNotNull('ndtc_document_id')
             ->whereNotIn('ndtc_document_id', $remoteIds)
             ->get()
-            ->each(function ($doc) {
-                $doc->update([
-                    'status'           => NdtcOrderDocument::STATUS_FAILED,
-                    'ndtc_document_id' => null,
-                    'upload_error'     => 'No longer attached on NDTC — link was stale and has been cleared.',
-                ]);
-            });
+            // CHAMP dropped or regenerated these (e.g. a new title application after an edit): remove, don't keep id-less rows
+            ->each->delete();
     }
 
     private function mapOrderStatusToAppStatus(string $ndtcOrderStatus): string

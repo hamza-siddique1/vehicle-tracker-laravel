@@ -142,6 +142,12 @@ class NdtcOrder extends Model
         return in_array($this->status, self::TERMINAL_STATUSES);
     }
 
+    // CHAMP accepts updates only before finalize or after a rejection
+    public function canBeEdited(): bool
+    {
+        return $this->isRejected() || (!$this->finalized && !$this->isTerminal());
+    }
+
     public function isRejected(): bool
     {
         return $this->status === self::STATUS_REJECTED;

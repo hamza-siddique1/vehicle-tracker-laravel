@@ -250,10 +250,10 @@ class NdtcOrderController extends Controller
     // ── EDIT ──────────────────────────────────────────────────────
     public function edit(NdtcOrder $order)
     {
-        if (!$order->isRejected()) {
+        if (!$order->canBeEdited()) {
             return redirect()
                 ->route('ndtc.orders.show', $order)
-                ->with('error', 'Only rejected orders can be edited.');
+                ->with('error', 'This order can no longer be edited.');
         }
 
         $vehicle = $order->vehicle()->with('metas')->first();
@@ -265,10 +265,10 @@ class NdtcOrderController extends Controller
     // ── UPDATE ────────────────────────────────────────────────────
     public function update(UpdateNdtcOrderRequest $request, NdtcOrder $order)
     {
-        if (!$order->isRejected()) {
+        if (!$order->canBeEdited()) {
             return redirect()
                 ->route('ndtc.orders.show', $order)
-                ->with('error', 'Only rejected orders can be updated.');
+                ->with('error', 'This order can no longer be edited.');
         }
 
         $payload = $this->builder->fromRequest($request, $order->correlation_id);
@@ -276,7 +276,6 @@ class NdtcOrderController extends Controller
 
         try {
             $this->api->updateOrder($order->ndtc_order_id, $payload, $order->transaction_type);
-            $this->api->finalizeOrder($order->ndtc_order_id);
         } catch (\Exception $e) {
             $message = $this->extractApiErrorMessage($e);
 
@@ -289,9 +288,13 @@ class NdtcOrderController extends Controller
 
         $order->update([
             'order_payload'      => $payload,
+            'transfer_date'      => $request->input('transfer_date'),
+            'vehicle_description' => $request->input('year') . ' ' . $request->input('make') . ' ' . $request->input('model'),
             'status'             => NdtcOrder::STATUS_PROCESSING,
-            'finalized'         => true,
-            'finalized_at'      => now(),
+            // not finalized yet: CHAMP regenerates documents first, then the READY_TO_FINALIZE
+            // webhook enables the manual Finalize button
+            'finalized'         => false,
+            'ready_to_finalize' => false,
             'submission_count'  => $order->submission_count + 1,
         ]);
 

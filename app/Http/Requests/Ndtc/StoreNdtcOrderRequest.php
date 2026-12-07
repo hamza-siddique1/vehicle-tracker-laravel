@@ -4,6 +4,7 @@
 namespace App\Http\Requests\Ndtc;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreNdtcOrderRequest extends FormRequest
 {
@@ -26,7 +27,8 @@ class StoreNdtcOrderRequest extends FormRequest
             'vehicle_class'       => ['required', 'string'],
             'title_number'        => ['required', 'string', 'max:50'],
             'issuing_state'       => ['required', 'string', 'size:2'],
-            'title_type'          => ['required', 'in:PAPER,ELECTRONIC'],
+            'title_type'          => ['required', 'in:PAPER,DIGITAL'],
+            'requested_title_type' => ['nullable', 'in:PAPER,DIGITAL'],
             'title_brands'        => ['nullable', 'array'],
             'title_brands.*'      => ['string'],
             'odometer_reading'    => ['nullable', 'integer', 'min:0'],
@@ -40,7 +42,7 @@ class StoreNdtcOrderRequest extends FormRequest
             'disposing_zip'       => ['required', 'string', 'max:10'],
             'disposing_county'    => ['nullable', 'string', 'max:100'],
             'transfer_date'       => ['required', 'date'],
-            'transaction_type'    => ['required', 'in:TNL,TWL'],
+            'transaction_type'    => ['required', Rule::in(array_keys(config('ndtc.transaction_types')))],
             'notes'               => ['nullable', 'string', 'max:1000'],
         ];
     }

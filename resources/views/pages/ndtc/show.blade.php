@@ -375,7 +375,7 @@
                         </button>
                     </form>
                 @endif
-                @if($order->isRejected())
+                @if($order->canBeEdited())
                     <a href="{{ route('ndtc.orders.edit', $order) }}" class="btn btn-sm btn-warning">
                         <i class="fas fa-edit mr-1"></i>Edit Order
                     </a>
