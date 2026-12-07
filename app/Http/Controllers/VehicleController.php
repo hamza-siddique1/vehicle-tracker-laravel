@@ -623,6 +623,7 @@ class VehicleController extends Controller
             'primary_damage'     => $distinctMeta('primary_damage'),
             'drivability_rating' => $distinctMeta('drivability_rating'),
             'keys'               => ['YES', 'NO'],
+            'odometer_brand'     => ['Actual', 'Not Actual', 'Exempt', 'Exceeds Mechanical Limits', 'Odometer Missing'],
         ];
 
         $vehicleData = Arr::except($vehicle->toArray(), ['days_in_yard', 'updated_at', 'notes', 'deleted_at']);

@@ -47,7 +47,7 @@
         'keys'               => 'Has Keys',
         'drivability_rating' => 'Engine Status',
         'odometer'           => 'Mileage',
-        'odometer_brand'     => 'Odometer',
+        'odometer_brand'     => 'Odometer Condition',
         'days_in_yard'       => 'Days In Yard',
         'secondary_damage'   => 'Secondary Damage',
         'sale_title_state'   => 'Sale Title State',
@@ -125,7 +125,7 @@
                                 <select id="f_{{ $key }}" name="{{ $key }}" class="form-select select2">
                                     <option value="">Select Location</option>
                                     @foreach ($options['location'] as $choice)
-                                        <option value="{{ $choice }}" @selected($choice == $value)>{{ $choice }}</option>
+                                        <option value="{{ $choice }}" @selected(strcasecmp($choice, (string) $value) === 0)>{{ $choice }}</option>
                                     @endforeach
                                 </select>
                             @else
