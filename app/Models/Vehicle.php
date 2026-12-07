@@ -267,11 +267,30 @@ class Vehicle extends Model
         return $query->orderBy($sort, $order);
     }
 
+    // null while STOCK_NUMBER_START is unset (before go-live)
+    // shortcut: two vehicles saved at the same instant can pick the same number; the unique index then rejects the second save. Add a locked counter row if imports ever run in parallel.
+    public static function nextStockNumber(): ?int
+    {
+        $start = config('app.stock_number_start');
+
+        if ($start === null || $start === '') {
+            return null;
+        }
+
+        return max((int) static::withTrashed()->max('stock_number') + 1, (int) $start);
+    }
+
     protected static function booted()
     {
         // Trim and strip spaces from VIN before saving
         static::saving(function ($vehicle) {
             $vehicle->vin = preg_replace('/\s+/', '', trim($vehicle->vin));
+
+            // a vehicle gets its stock number when it first gets a VIN, so the blank
+            // placeholder rows of the "Add New Vehicle" modal never use up a number
+            if ($vehicle->stock_number === null && $vehicle->vin !== '' && in_array($vehicle->getOriginal('vin'), [null, ''], true)) {
+                $vehicle->stock_number = static::nextStockNumber();
+            }
         });
 
 

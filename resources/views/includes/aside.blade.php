@@ -131,13 +131,16 @@
 
             @endif
 
-            @if (! in_array($role, ['viewer', 'ndtc_manager']))
+            @if ($role !== 'viewer')
                 <li class="sidebar-item {{ request()->is('vehicles/create') ? 'active' : '' }}">
                     <a class="sidebar-link" href="{{ route('vehicles.index', ['create' => 'new']) }}">
                         <i class="align-middle" data-feather="plus-square"></i>
                         <span class="align-middle">Add New Vehicle</span>
                     </a>
                 </li>
+            @endif
+
+            @if (! in_array($role, ['viewer', 'ndtc_manager']))
 
                 <li class="sidebar-item {{ request()->is('vinocr/form') ? 'active' : '' }}">
                     <a class="sidebar-link" href="{{ route('vinocr.showform') }}">

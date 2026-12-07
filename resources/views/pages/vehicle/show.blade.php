@@ -26,10 +26,11 @@
 @php
     $today      = now()->format('Y-m-d');
     $dateFields = ['left_location', 'date_paid'];
-    $lockedFields = ['id', 'created_at', 'updated_at', 'deleted_at'];
+    $lockedFields = ['id', 'stock_number', 'created_at', 'updated_at', 'deleted_at'];
 
     $labels = [
         'id'                 => 'Vehicle ID',
+        'stock_number'       => 'Stock Number',
         'vin'                => 'VIN Number',
         'purchase_lot'       => 'Purchase Lot Number',
         'auction_lot'        => 'Auction Lot Number',

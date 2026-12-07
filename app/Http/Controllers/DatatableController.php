@@ -21,6 +21,7 @@ class DatatableController extends Controller
             $search = $request->input('search.value');
             $vehiclesQuery->where(function ($q) use ($search) {
                 $q->where('vin', 'LIKE', "%$search%")
+                    ->orWhere('stock_number', $search)
                     ->orWhere('purchase_lot', 'LIKE', "%$search%")
                     ->orWhere('auction_lot', 'LIKE', "%$search%")
                     ->orWhere('description', 'LIKE', "%$search%");
@@ -176,6 +177,7 @@ class DatatableController extends Controller
         if ($searchValue = $request->input('search.value')) {
             $vehiclesQuery = $vehiclesQuery->where(function ($query) use ($searchValue) {
                 $query->where('vin', 'LIKE', "%$searchValue%")
+                    ->orWhere('stock_number', $searchValue)
                     ->orWhere('purchase_lot', 'LIKE', "%$searchValue%")
                     ->orWhere('auction_lot', 'LIKE', "%$searchValue%")
                     ->orWhere('description', 'LIKE', "%$searchValue%");

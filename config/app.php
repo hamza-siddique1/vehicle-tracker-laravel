@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // First stock number for new vehicles. Leave empty until go-live: no numbers are assigned while it is unset.
+    // After that, new vehicles get max(highest existing stock number + 1, this value).
+    'stock_number_start' => env('STOCK_NUMBER_START'),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*
