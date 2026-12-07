@@ -315,6 +315,7 @@ class DatatableController extends Controller
                                             </thead>
                                             <tbody>';
         $vehicleArray = $vehicle->toArray();
+        unset($vehicleArray['stock_number']); // auto-assigned on save, read-only on the vehicle page
         unset($vehicleArray['days_in_yard']); // because we are already getting days_in_yard from meta table
 
         $array_keys = array_keys($vehicleArray);
@@ -497,6 +498,7 @@ class DatatableController extends Controller
                                             </thead>
                                             <tbody>';
         $vehicleArray = $vehicle->toArray();
+        unset($vehicleArray['stock_number']); // auto-assigned on save, read-only on the vehicle page
 
         foreach ($vehicleArray as $key => $value) {
             if ($key == 'updated_at') {

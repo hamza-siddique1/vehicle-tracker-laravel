@@ -73,6 +73,7 @@ Route::get('/reset', function () {
 
 Route::get('/migrate', function () {
     \Illuminate\Support\Facades\Artisan::call('migrate');
+    dump('Migration completed');
 });
 
 Route::group(['middleware' => ['auth']], function () {
