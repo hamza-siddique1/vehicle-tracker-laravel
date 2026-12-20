@@ -16,3 +16,11 @@ yarn-error.log
 /.vscode
 composer.lock
 .DS_Store
+
+# Claude Code / AI tooling
+/.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+/graphify-out/
+/.graphify*

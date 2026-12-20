@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "graphify": {
+      "commit": "8ca6a66986416d687ba788ec23fbd7480fc291b2",
+      "computedHash": "358d6d682b007b5d4487dd44c3fb705f39b28a1fae5342471efcaca0466099b5",
+      "skillPath": "skills/graphify/SKILL.md",
+      "source": "mppyxx/claude-power-pack",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
