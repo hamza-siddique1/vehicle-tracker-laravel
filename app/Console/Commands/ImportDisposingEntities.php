@@ -10,11 +10,12 @@ class ImportDisposingEntities extends Command
 {
     protected $signature = 'ndtc:import-disposing-entities {dir=storage/app/disposing_entities}';
 
-    protected $description = 'Import disposing entities from the Copart/IAA xlsx files (first sheet, upsert by name)';
+    protected $description = 'Import disposing entities from the Copart/IAA xlsx files (all sheets, upsert by name/state/yard)';
 
     public function handle(): int
     {
-        $files = glob(base_path($this->argument('dir')) . '/*.xlsx');
+        // skip Excel's "~$name.xlsx" lock files left while a workbook is open
+        $files = array_filter(glob(base_path($this->argument('dir')) . '/*.xlsx'), fn ($f) => ! str_starts_with(basename($f), '~$'));
         if (! $files) {
             $this->error('No .xlsx files found.');
             return self::FAILURE;
@@ -22,8 +23,8 @@ class ImportDisposingEntities extends Command
 
         foreach ($files as $file) {
             $count = 0;
-            foreach ($this->readRows($file) as $i => $r) {
-                if ($i === 1 || empty($r['A'])) {
+            foreach ($this->readRows($file) as $r) {
+                if (empty($r['A']) || $r['A'] === 'Disposing Entity Name') {
                     continue; // header / blank
                 }
                 NdtcDisposingEntity::updateOrCreate([
@@ -44,7 +45,7 @@ class ImportDisposingEntities extends Command
         return self::SUCCESS;
     }
 
-    /** @return array<int, array<string,string>> row number => [column letter => value] (first sheet only) */
+    /** @return array<int, array<string,string>> rows from every sheet, each [column letter => value] */
     private function readRows(string $file): array
     {
         $zip = new ZipArchive();
@@ -62,14 +63,18 @@ class ImportDisposingEntities extends Command
         }
 
         $rows = [];
-        foreach (simplexml_load_string($zip->getFromName('xl/worksheets/sheet1.xml'))->sheetData->row as $row) {
-            foreach ($row->c as $c) {
-                $v = (string) $c->v;
-                if ($v === '') {
-                    continue;
+        for ($n = 1; $xml = $zip->getFromName("xl/worksheets/sheet{$n}.xml"); $n++) {
+            foreach (simplexml_load_string($xml)->sheetData->row as $row) {
+                $cells = [];
+                foreach ($row->c as $c) {
+                    $v = (string) $c->v;
+                    if ($v === '') {
+                        continue;
+                    }
+                    $v = (string) $c['t'] === 's' ? $strings[(int) $v] : $v;
+                    $cells[preg_replace('/\d+/', '', (string) $c['r'])] = trim($v);
                 }
-                $v = (string) $c['t'] === 's' ? $strings[(int) $v] : $v;
-                $rows[(int) $row['r']][preg_replace('/\d+/', '', (string) $c['r'])] = trim($v);
+                $rows[] = $cells;
             }
         }
         $zip->close();
