@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('ndtc_rejection_histories')) {
+            return;
+        }
+
         Schema::create('ndtc_rejection_histories', function (Blueprint $table) {
             $table->id();
 

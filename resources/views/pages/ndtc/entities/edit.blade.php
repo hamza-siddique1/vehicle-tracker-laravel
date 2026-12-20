@@ -5,13 +5,13 @@
 @section('content')
 <div class="container-fluid py-3">
     <a href="{{ route('ndtc.entities.index') }}" class="small">&larr; Back</a>
-    <h4 class="mb-3">Edit {{ $entity->name }}</h4>
+    <h4 class="mb-3">Edit {{ $entity->display_name }}</h4>
 
     <form method="POST" action="{{ route('ndtc.entities.update', $entity) }}">
         @csrf @method('PUT')
         <div class="card"><div class="card-body"><div class="row gy-3">
             @foreach ([
-                'name' => 'Entity Name', 'address_line_1' => 'Address Line 1', 'address_line_2' => 'Address Line 2',
+                'name' => 'Entity Name (company only)', 'yard_name' => 'Yard Name', 'address_line_1' => 'Address Line 1', 'address_line_2' => 'Address Line 2',
                 'city' => 'City', 'state' => 'State (2 letters)', 'zip' => 'ZIP', 'county' => 'County',
                 'phone_number' => 'Phone Number',
             ] as $field => $label)

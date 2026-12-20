@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('ndtc_order_documents')) {
+            return;
+        }
+
         Schema::create('ndtc_order_documents', function (Blueprint $table) {
             $table->id();
 
@@ -19,7 +23,7 @@ return new class extends Migration
                   ->onDelete('cascade');
 
             // ── NDTC REFERENCE ────────────────────────────────────
-            $table->unique('ndtc_document_id')->nullable()->index();
+            $table->string('ndtc_document_id', 100)->nullable()->unique();
             // Assigned by CHAMP after create document API call
             // Needed for GET, DELETE operations on the document
 

@@ -25,6 +25,7 @@
                         <thead>
                         <tr>
                             <th>Name</th>
+                            <th>Yard</th>
                             <th>Address</th>
                             <th>City</th>
                             <th>State</th>
@@ -38,6 +39,7 @@
                         @foreach($entities as $e)
                             <tr>
                                 <td>{{ $e->name }}</td>
+                                <td>{{ $e->yard_name }}</td>
                                 <td>{{ $e->address_line_1 }}</td>
                                 <td>{{ $e->city }}</td>
                                 <td>{{ $e->state }}</td>
@@ -52,7 +54,7 @@
                                     {{-- only a full admin may delete a saved entity --}}
                                     @if (auth()->user()->role === 'admin')
                                         <form method="post" action="{{ route('ndtc.entities.destroy', $e) }}"
-                                              onsubmit="return confirmSubmission(this, 'Are you sure you want to delete ' + {{ \Illuminate\Support\Js::from($e->name) }} + '?')"
+                                              onsubmit="return confirmSubmission(this, 'Are you sure you want to delete ' + {{ \Illuminate\Support\Js::from($e->display_name) }} + '?')"
                                               style="display: inline">
                                             @csrf
                                             @method('DELETE')

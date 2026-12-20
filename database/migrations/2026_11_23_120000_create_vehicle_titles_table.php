@@ -9,6 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('vehicle_titles')) {
+            return;
+        }
+
         Schema::create('vehicle_titles', function (Blueprint $t) {
             $t->id();
             $t->integer('vehicle_id')->index();

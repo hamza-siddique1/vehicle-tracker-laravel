@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('ndtc_disposing_entities')) {
+            return;
+        }
+
         Schema::create('ndtc_disposing_entities', function (Blueprint $t) {
             $t->id();
             $t->string('name')->unique();

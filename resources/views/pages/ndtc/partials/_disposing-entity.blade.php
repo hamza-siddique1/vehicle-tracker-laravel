@@ -13,18 +13,39 @@
             They can be submitted ad-hoc on each order. Enter the auction branch address.
         </div>
 
+        @php
+            $savedEntities = \App\Models\NdtcDisposingEntity::orderBy('name')->orderBy('state')->orderBy('yard_name')->get();
+            $entityCols = ['name', 'yard_name', 'address_line_1', 'address_line_2', 'city', 'state', 'zip', 'county', 'phone_number'];
+            // preselect the saved entity matching what is on the form (name + state + address)
+            $selectedId = $savedEntities->first(fn ($e) => $e->name === $val('disposing_name')
+                && $e->state === $val('disposing_state')
+                && $e->address_line_1 === $val('disposing_address1'))?->id;
+        @endphp
+        <div class="form-group">
+            <label>Select Disposing Entity</label>
+            <select id="disposing-entity-select" class="form-control" style="width:100%">
+                <option value=""></option>
+                <option value="__new__">+ Add New Disposing Entity</option>
+                @foreach($savedEntities as $e)
+                    <option value="{{ $e->id }}" data-entity="{{ json_encode($e->only($entityCols)) }}"
+                        {{ $selectedId === $e->id ? 'selected' : '' }}>{{ $e->display_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <hr>
+
         <div class="form-row">
             {{-- Entity Type (Hidden, default: company) --}}
             <input type="hidden" name="disposing_type" value="company">
 
             {{-- Name --}}
-            <div class="form-group col-md-4">
+            <div class="form-group col-md-3">
                 <label>Entity Name <span class="required-note">*</span></label>
                 <input type="text"
                        class="form-control @error('disposing_name') is-invalid @enderror"
                        name="disposing_name"
                        value="{{ $val('disposing_name', $auctionSource) }}"
-                       placeholder="e.g. Copart Inc.">
+                       placeholder="Company only, e.g. Copart">
                 @error('disposing_name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -34,8 +55,16 @@
                 </small>
             </div>
 
+            {{-- Yard Name --}}
+            <div class="form-group col-md-3">
+                <label>Yard Name <span class="badge badge-optional">OPTIONAL</span></label>
+                <input type="text" class="form-control" name="disposing_yard_name"
+                       value="{{ $val('disposing_yard_name', $selectedId ? $savedEntities->firstWhere('id', $selectedId)->yard_name : '') }}"
+                       placeholder="e.g. Newburgh">
+            </div>
+
             {{-- Address 1 --}}
-            <div class="form-group col-md-5">
+            <div class="form-group col-md-3">
                 <label>Address Line 1 <span class="required-note">*</span></label>
                 <input type="text"
                        class="form-control @error('disposing_address1') is-invalid @enderror"
@@ -143,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function () {
         disposing_phone: 'phone_number'
     };
     var map = {
-        name: 'disposing_name',
+        name: 'disposing_name', yard_name: 'disposing_yard_name',
         address_line_1: 'disposing_address1', address_line_2: 'disposing_address2',
         city: 'disposing_city', state: 'disposing_state', zip: 'disposing_zip',
         county: 'disposing_county', phone_number: 'disposing_phone'
@@ -191,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         title.textContent = row.name;
                         var sub = document.createElement('div');
                         sub.className = 'small text-muted';
-                        sub.textContent = [row.address_line_1, row.city, row.state, row.zip, row.phone_number].filter(Boolean).join(', ');
+                        sub.textContent = [row.yard_name, row.address_line_1, row.city, row.state, row.zip, row.phone_number].filter(Boolean).join(', ');
                         item.appendChild(title);
                         item.appendChild(sub);
                         item.addEventListener('mousedown', function (e) { e.preventDefault(); fill(row); });
@@ -203,6 +232,32 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         input.addEventListener('blur', function () { setTimeout(hide, 150); });
+    });
+});
+</script>
+
+{{-- Dropdown of saved entities: picking one fills the fields; "Add New" clears them (new entity is saved when the order is saved) --}}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var $sel = $('#disposing-entity-select');
+    var fieldMap = {
+        name: 'disposing_name', yard_name: 'disposing_yard_name', address_line_1: 'disposing_address1',
+        address_line_2: 'disposing_address2', city: 'disposing_city', state: 'disposing_state',
+        zip: 'disposing_zip', county: 'disposing_county', phone_number: 'disposing_phone'
+    };
+    function fill(entity) {
+        Object.keys(fieldMap).forEach(function (k) {
+            var el = document.querySelector('[name="' + fieldMap[k] + '"]');
+            if (el) el.value = entity[k] || '';
+        });
+    }
+
+    $sel.select2({placeholder: 'Select a disposing entity', allowClear: true});
+
+    $sel.on('select2:select', function (e) {
+        if (e.params.data.id === '__new__') { fill({}); return; }
+        var data = $(e.params.data.element).attr('data-entity');
+        if (data) fill(JSON.parse(data));
     });
 });
 </script>

@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('ndtc_webhook_logs')) {
+            return;
+        }
+
         Schema::create('ndtc_webhook_logs', function (Blueprint $table) {
             $table->id();
 

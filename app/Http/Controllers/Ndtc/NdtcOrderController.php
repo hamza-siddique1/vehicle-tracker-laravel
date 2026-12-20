@@ -362,12 +362,15 @@ class NdtcOrderController extends Controller
         }
 
         \App\Models\NdtcDisposingEntity::updateOrCreate(
-            ['name' => $name],
+            [
+                'name'      => $name,
+                'state'     => $request->input('disposing_state'),
+                'yard_name' => trim((string) $request->input('disposing_yard_name')) ?: null,
+            ],
             [
                 'address_line_1' => $request->input('disposing_address1'),
                 'address_line_2' => $request->input('disposing_address2'),
                 'city'           => $request->input('disposing_city'),
-                'state'          => $request->input('disposing_state'),
                 'zip'            => $request->input('disposing_zip'),
                 'county'         => $request->input('disposing_county'),
                 'phone_number'   => $request->input('disposing_phone'),

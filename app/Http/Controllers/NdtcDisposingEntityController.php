@@ -22,7 +22,7 @@ class NdtcDisposingEntityController extends Controller
             ->orderBy($field)
             ->orderBy('name')
             ->limit(10)
-            ->get(['name', 'address_line_1', 'address_line_2', 'city', 'state',
+            ->get(['name', 'yard_name', 'address_line_1', 'address_line_2', 'city', 'state',
                    'zip', 'county', 'phone_number', 'phone_type']);
     }
 
@@ -48,7 +48,10 @@ class NdtcDisposingEntityController extends Controller
         $this->authorizeAdmin();
 
         $data = $request->validate([
-            'name'           => 'required|string|max:255|unique:ndtc_disposing_entities,name,'.$entity->id,
+            'name'           => ['required', 'string', 'max:255', \Illuminate\Validation\Rule::unique('ndtc_disposing_entities')
+                ->ignore($entity->id)
+                ->where(fn ($q) => $q->where('state', $request->state)->where('yard_name', $request->yard_name))],
+            'yard_name'      => 'nullable|string|max:255',
             'address_line_1' => 'nullable|string|max:255',
             'address_line_2' => 'nullable|string|max:255',
             'city'           => 'nullable|string|max:255',

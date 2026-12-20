@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasTable('ndtc_api_call_logs')) {
+            return;
+        }
+
         Schema::create('ndtc_api_call_logs', function (Blueprint $table) {
             $table->id();
             $table->string('ndtc_order_id')->nullable();
