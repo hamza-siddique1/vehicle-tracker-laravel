@@ -76,6 +76,11 @@ Route::get('/migrate', function () {
     dump('Migration completed');
 });
 
+Route::get('/import-disposing-entities', function () {
+    \Illuminate\Support\Facades\Artisan::call('ndtc:import-disposing-entities');
+    dump('Import completed');
+});
+
 Route::group(['middleware' => ['auth']], function () {
 
 
